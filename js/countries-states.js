@@ -256,10 +256,180 @@ const convert_ISO_3166_2_to_1 = {
 // var sortedCountries = Object.fromEntries(countryArray);
 
 // ---------------------------------------------------------------------------
-// OLD STATIC STATES LIST (kept for reference, no longer used).
-// States are now loaded from the CountriesNow API - see fetchStates() below.
+// ALLOWED COUNTRIES & STATES
+// The form only offers the countries/states that were in the original static
+// lists. Data is still requested from the API, but anything the API returns
+// that is not listed here is dropped, and anything listed here that the API
+// does not return is added back - so the dropdowns stay exactly as before.
 // ---------------------------------------------------------------------------
-/*
+
+// [ISO-3 code, name] - Billing Address country list (same order as before).
+var STATIC_COUNTRIES = [
+  ["ALA", "Åland Islands"],
+  ["ASM", "American Samoa"],
+  ["AND", "Andorra"],
+  ["AIA", "Anguilla"],
+  ["ARG", "Argentina"],
+  ["ARM", "Armenia"],
+  ["ABW", "Aruba"],
+  ["AUT", "Austria"],
+  ["BHS", "Bahamas"],
+  ["BHR", "Bahrain"],
+  ["BGD", "Bangladesh"],
+  ["BRB", "Barbados"],
+  ["BEL", "Belgium"],
+  ["BLZ", "Belize"],
+  ["BMU", "Bermuda"],
+  ["BOL", "Bolivia"],
+  ["BIH", "Bosnia & Herzegovina"],
+  ["BRA", "Brazil"],
+  ["IOT", "British Indian Ocean Territory"],
+  ["VGB", "British Virgin Islands"],
+  ["BGR", "Bulgaria"],
+  ["KHM", "Cambodia"],
+  ["CAN", "Canada"],
+  ["BES", "Caribbean Netherlands"],
+  ["CYM", "Cayman Islands"],
+  ["CHL", "Chile"],
+  ["CHN", "China"],
+  ["CXR", "Christmas Island"],
+  ["CCK", "Cocos (Keeling) Islands"],
+  ["COL", "Colombia"],
+  ["COK", "Cook Islands"],
+  ["CRI", "Costa Rica"],
+  ["HRV", "Croatia"],
+  ["CUW", "Curaçao"],
+  ["CYP", "Cyprus"],
+  ["CZE", "Czechia"],
+  ["DNK", "Denmark"],
+  ["DMA", "Dominica"],
+  ["DOM", "Dominican Republic"],
+  ["ECU", "Ecuador"],
+  ["SLV", "El Salvador"],
+  ["EST", "Estonia"],
+  ["FLK", "Falkland Islands"],
+  ["FRO", "Faroe Islands"],
+  ["FJI", "Fiji"],
+  ["FIN", "Finland"],
+  ["GEO", "Georgia"],
+  ["DEU", "Germany"],
+  ["GIB", "Gibraltar"],
+  ["GRC", "Greece"],
+  ["GRL", "Greenland"],
+  ["GRD", "Grenada"],
+  ["GLP", "Guadeloupe"],
+  ["GUM", "Guam"],
+  ["GTM", "Guatemala"],
+  ["GGY", "Guernsey"],
+  ["GUY", "Guyana"],
+  ["HTI", "Haiti"],
+  ["HMD", "Heard & McDonald Islands"],
+  ["HND", "Honduras"],
+  ["HKG", "Hong Kong SAR China"],
+  ["HUN", "Hungary"],
+  ["ISL", "Iceland"],
+  ["IND", "India"],
+  ["IDN", "Indonesia"],
+  ["IRQ", "Iraq"],
+  ["IRL", "Ireland"],
+  ["IMN", "Isle of Man"],
+  ["ITA", "Italy"],
+  ["JAM", "Jamaica"],
+  ["JPN", "Japan"],
+  ["JEY", "Jersey"],
+  ["JOR", "Jordan"],
+  ["KAZ", "Kazakhstan"],
+  ["KIR", "Kiribati"],
+  ["XKS", "Kosovo"],
+  ["KWT", "Kuwait"],
+  ["KGZ", "Kyrgyzstan"],
+  ["LVA", "Latvia"],
+  ["LBN", "Lebanon"],
+  ["LIE", "Liechtenstein"],
+  ["LTU", "Lithuania"],
+  ["LUX", "Luxembourg"],
+  ["MAC", "Macao SAR China"],
+  ["MYS", "Malaysia"],
+  ["MDV", "Maldives"],
+  ["MLT", "Malta"],
+  ["MHL", "Marshall Islands"],
+  ["MTQ", "Martinique"],
+  ["MYT", "Mayotte"],
+  ["MEX", "Mexico"],
+  ["FSM", "Micronesia"],
+  ["MDA", "Moldova"],
+  ["MCO", "Monaco"],
+  ["MNG", "Mongolia"],
+  ["MNE", "Montenegro"],
+  ["MSR", "Montserrat"],
+  ["NRU", "Nauru"],
+  ["NPL", "Nepal"],
+  ["NLD", "Netherlands"],
+  ["NCL", "New Caledonia"],
+  ["NIC", "Nicaragua"],
+  ["NIU", "Niue"],
+  ["NFK", "Norfolk Island"],
+  ["MKD", "North Macedonia"],
+  ["MNP", "Northern Mariana Islands"],
+  ["NOR", "Norway"],
+  ["OMN", "Oman"],
+  ["PLW", "Palau"],
+  ["PAN", "Panama"],
+  ["PNG", "Papua New Guinea"],
+  ["PRY", "Paraguay"],
+  ["PER", "Peru"],
+  ["PHL", "Philippines"],
+  ["PCN", "Pitcairn Islands"],
+  ["POL", "Poland"],
+  ["PRT", "Portugal"],
+  ["QAT", "Qatar"],
+  ["SMR", "San Marino"],
+  ["SAU", "Saudi Arabia"],
+  ["SRB", "Serbia"],
+  ["SGP", "Singapore"],
+  ["SXM", "Sint Maarten"],
+  ["SVK", "Slovakia"],
+  ["SVN", "Slovenia"],
+  ["SLB", "Solomon Islands"],
+  ["ZAF", "South Africa"],
+  ["SGS", "South Georgia & South Sandwich Islands"],
+  ["KOR", "South Korea"],
+  ["ESP", "Spain"],
+  ["LKA", "Sri Lanka"],
+  ["BLM", "St. Barthélemy"],
+  ["SHN", "St. Helena"],
+  ["KNA", "St. Kitts & Nevis"],
+  ["LCA", "St. Lucia"],
+  ["MAF", "St. Martin"],
+  ["SPM", "St. Pierre & Miquelon"],
+  ["VCT", "St. Vincent & Grenadines"],
+  ["SJM", "Svalbard & Jan Mayen"],
+  ["SWE", "Sweden"],
+  ["CHE", "Switzerland"],
+  ["TWN", "Taiwan, Province of China"],
+  ["TJK", "Tajikistan"],
+  ["THA", "Thailand"],
+  ["TON", "Tonga"],
+  ["TTO", "Trinidad and Tobago"],
+  ["TUR", "Turkey"],
+  ["TCA", "Turks & Caicos Islands"],
+  ["UMI", "U.S. Outlying Islands"],
+  ["VIR", "U.S. Virgin Islands"],
+  ["UKR", "Ukraine"],
+  ["ARE", "United Arab Emirates"],
+  ["GBR", "United Kingdom"],
+  ["USA", "United States of America"],
+  ["URY", "Uruguay"],
+  ["UZB", "Uzbekistan"],
+  ["VAT", "Vatican City"],
+  ["VEN", "Venezuela"],
+  ["VNM", "Vietnam"],
+  ["WLF", "Wallis & Futuna"],
+  ["ESH", "Western Sahara"],
+];
+
+// Country ISO-3 -> { "State name": "submitted value" }.
+// Countries not listed here get the free-text state input.
 var States = {
   ARE: {
     Dubai: "Dubai",
@@ -361,7 +531,6 @@ var States = {
     Wyoming: "WY",
   },
 };
-*/
 
 // Countries where the state field is required.
 var countriesWithState = ["USA", "CAN"];
@@ -388,7 +557,15 @@ function getJson(url) {
   });
 }
 
-// Returns a Promise of [{ name, iso2, iso3 }] sorted by name.
+// ISO-2 code for an ISO-3 code, from the static table at the top of this file.
+function iso2FromIso3(iso3) {
+  return Object.keys(convert_ISO_3166_2_to_1).find(
+    (k) => convert_ISO_3166_2_to_1[k] === iso3
+  );
+}
+
+// Returns a Promise of [{ name, iso2, iso3 }] - only the allowed countries,
+// in the original order and with the original names.
 function fetchCountries() {
   if (!countriesPromise) {
     countriesPromise = getJson(`${COUNTRIES_NOW_API}/countries/iso`)
@@ -396,43 +573,51 @@ function fetchCountries() {
         if (!json || json.error || !Array.isArray(json.data)) {
           throw new Error((json && json.msg) || "Invalid countries response");
         }
-        const countries = json.data
-          .filter((c) => c.name && c.Iso2 && c.Iso3)
-          .map((c) => ({
-            name: c.name,
-            iso2: c.Iso2.toUpperCase(),
-            iso3: c.Iso3.toUpperCase(),
-          }))
-          .sort((a, b) => a.name.localeCompare(b.name));
+        return json.data;
+      })
+      .catch((err) => {
+        console.error("Could not load countries from the API, using the static list:", err);
+        return [];
+      })
+      .then((apiCountries) => {
+        const apiByIso3 = {};
+        apiCountries.forEach((c) => {
+          if (c && c.Iso3) apiByIso3[c.Iso3.toUpperCase()] = c;
+        });
+
+        // Keep only allowed countries; fill any the API is missing.
+        const countries = STATIC_COUNTRIES.map(([iso3, name]) => {
+          const api = apiByIso3[iso3];
+          const iso2 = (api && api.Iso2 ? api.Iso2.toUpperCase() : iso2FromIso3(iso3)) || "";
+          return { name, iso2, iso3 };
+        });
 
         countries.forEach((c) => (countryIso2ByIso3[c.iso3] = c.iso2));
         return countries;
-      })
-      .catch((err) => {
-        countriesPromise = null; // allow a retry later
-        throw err;
       });
   }
   return countriesPromise;
 }
 
-// Value submitted for a state. USA & Canada keep the same values the form
-// sent before ("TX", "CA-ON") so Zoho keeps working; other countries send the
-// state name.
-function stateOptionValue(iso3, name, code) {
-  if (iso3 === "USA") return code || name;
-  if (iso3 === "CAN") return code ? "CA-" + code : name;
-  return name;
-}
-
 // Returns a Promise of [{ name, value }] for an ISO-3 country code.
-// Resolves to [] when the country has no states or the request fails, so the
-// form falls back to the free-text state input.
+// - Countries in the static States list keep exactly those states
+//   (USA, Canada, etc. - same names and submitted values as before).
+// - Every other country gets its states from the API (value = state name).
+// Resolves to [] when the country has no states or the API fails, so the form
+// shows the free-text state input instead.
 function fetchStates(iso3) {
   if (!iso3) return Promise.resolve([]);
   if (statesCache[iso3]) return statesCache[iso3];
 
-  const iso2 = countryIso2ByIso3[iso3];
+  const staticStates = States[iso3];
+  if (staticStates) {
+    statesCache[iso3] = Promise.resolve(
+      Object.keys(staticStates).map((name) => ({ name, value: staticStates[name] }))
+    );
+    return statesCache[iso3];
+  }
+
+  const iso2 = countryIso2ByIso3[iso3] || iso2FromIso3(iso3);
   if (!iso2) return Promise.resolve([]);
 
   statesCache[iso3] = getJson(
@@ -443,9 +628,11 @@ function fetchStates(iso3) {
         json && !json.error && json.data && Array.isArray(json.data.states)
           ? json.data.states
           : [];
+      const seen = new Set();
       return states
-        .filter((s) => s.name)
-        .map((s) => ({ name: s.name, value: stateOptionValue(iso3, s.name, s.state_code) }))
+        .map((s) => (s && s.name ? s.name.trim() : ""))
+        .filter((name) => name && !seen.has(name) && seen.add(name))
+        .map((name) => ({ name, value: name }))
         .sort((a, b) => a.name.localeCompare(b.name));
     })
     .catch((err) => {
@@ -458,7 +645,7 @@ function fetchStates(iso3) {
 }
 
 // Countries shown in the Shipping Address country dropdown (#countryF1).
-// The Billing dropdown (#countryF2) shows every country from the API.
+// The Billing dropdown (#countryF2) shows every country in STATIC_COUNTRIES.
 const SHIPPING_COUNTRIES = ["CAN", "MEX", "USA"];
 
 // allowedIso3 (optional): only add these countries to the dropdown.
